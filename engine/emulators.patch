@@ -1,0 +1,58 @@
+diff --git a/native/jsdos/dosbox-x/jsdos-x-main.cpp b/native/jsdos/dosbox-x/jsdos-x-main.cpp
+index c2756cb..787bec2 100644
+--- a/native/jsdos/dosbox-x/jsdos-x-main.cpp
++++ b/native/jsdos/dosbox-x/jsdos-x-main.cpp
+@@ -10294,3 +10294,13 @@ int server_run() {
+ void server_mouse_sync(uint64_t syncMs) {
+     // not supported
+ }
++
++/* DOSkette, December 2026: the page is the joystick. Positions go from -1 to 1, buttons are bits 0 to 3. */
++#include "joystick.h"
++extern "C" void EMSCRIPTEN_KEEPALIVE setJoystick(bool on, float x, float y, int buttons) {
++    JOYSTICK_Enable(0, on);
++    JOYSTICK_Enable(1, false);
++    JOYSTICK_Move_X(0, x);
++    JOYSTICK_Move_Y(0, y);
++    for (int i = 0; i < 4; i++) JOYSTICK_Button(i >> 1, i & 1, (buttons >> i) & 1);
++}
+diff --git a/src/dos/dosbox/cpp/worker-protocol.cpp b/src/dos/dosbox/cpp/worker-protocol.cpp
+index d9519b8..800feb3 100644
+--- a/src/dos/dosbox/cpp/worker-protocol.cpp
++++ b/src/dos/dosbox/cpp/worker-protocol.cpp
+@@ -112,8 +112,13 @@ EM_JS(void, ws_init_runtime, (const char* sessionId), {
+       }
+     };
+     Module.onBackendEvent = function (json) {
+-        console.log("backend event", json);
+         const message = JSON.parse(json);
++        // DOSkette, December 2026: a joystick with four buttons
++        if (message.type === "wc-joystick") {
++            Module._setJoystick && Module._setJoystick(message.on, message.x, message.y, message.buttons);
++            return;
++        }
++        console.log("backend event", json);
+         switch (message.type) {
+             case "wc-trigger-event": {
+               if (Module._TriggerEventByName) {
+diff --git a/targets/dosbox-x-sdl2.cmake b/targets/dosbox-x-sdl2.cmake
+index 58ac2ff..d2afd0f 100644
+--- a/targets/dosbox-x-sdl2.cmake
++++ b/targets/dosbox-x-sdl2.cmake
+@@ -170,16 +170,8 @@ set(SOURCES_X_CORE
+         "${DBX_PATH}/src/hardware/serialport/softmodem.cpp"
+         "${DBX_PATH}/src/hardware/serialport/misc_util.cpp"
+         "${DBX_PATH}/src/hardware/serialport/directserial.cpp"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/RetroWave.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/RetroWave_DOSBoX.cpp"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Board/OPL3.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Board/MiniBlaster.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Board/MasterGear.c"
+         #        "${DBX_PATH}/src/hardware/RetroWaveLib/Platform/Win32_SerialPort.c"
+         #        "${DBX_PATH}/src/hardware/RetroWaveLib/Platform/STM32_HAL_SPI.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Platform/POSIX_SerialPort.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Platform/Linux_SPI.c"
+-        "${DBX_PATH}/src/hardware/RetroWaveLib/Protocol/Serial.c"
+         "${DBX_PATH}/src/hardware/parport/printer_redir.cpp"
+         "${DBX_PATH}/src/hardware/parport/printer.cpp"
+         "${DBX_PATH}/src/hardware/parport/filelpt.cpp"

@@ -1,0 +1,95 @@
+DOSkette contains free software by other people. It comes with no warranty.
+
+THE DOS ENGINE
+js-dos "emulators" 8.5.3, by the js-dos authors: GNU General Public License, version 2.
+DOSBox-X, copyright 2011-2026 The DOSBox-X Team: GNU General Public License, version 2 or later.
+DOSBox, copyright 2002-2021 The DOSBox Team: GNU General Public License, version 2 or later.
+We built the engine from its source without RetroWave, and changed how it rests, loads files, saves, pauses and reads joysticks. The changes were made in December 2026.
+The page the engine runs in, copyright 2026 the makers of DOSkette: GNU General Public License, version 2 or later.
+
+PARTS OF THE ENGINE
+gui_tk, copyright 2005-2013 Joerg Walter: GNU General Public License, version 3 or later.
+YM3812 and YMF262 sound, copyright Jarek Burczynski and Tatsuyuki Satoh: GNU General Public License, version 2 or later.
+reSID, copyright 2004 Dag Lem: GNU General Public License, version 2 or later.
+Nuked OPL3 and Nuked CQM, copyright Nuke.YKT, with changes copyright 2026 Tony Gies: GNU Lesser General Public License, version 2.1 or later.
+ESFMu, copyright 2023 Kagamiin: GNU Lesser General Public License, version 2.1 or later.
+FluidSynth, copyright 2003 Peter Hanappe and others: GNU Lesser General Public License, version 2 or later.
+NE2000 network card, copyright 2002 MandrakeSoft S.A.: GNU Lesser General Public License, version 2 or later.
+libzip, copyright 1999-2026 Dieter Baron and Thomas Klausner: BSD license below.
+Opus, Opusfile, Ogg and SpeexDSP, copyright 1994-2018 Xiph.Org Foundation, Skype Limited, CSIRO, Octasic, Jean-Marc Valin, Timothy B. Terriberry, Gregory Maxwell, Mark Borgerding, Epic Games and contributors: BSD license below.
+SAA1099 sound, copyright Juergen Buchmueller and Manuel Abadia: BSD license below.
+SN76496 sound, copyright Nicola Salmoria: BSD license below.
+3dfx Voodoo graphics, copyright Aaron Giles: its own license below.
+MiniLZ4, copyright 2012 Pierre Curto: MIT License below.
+SDL, copyright Sam Lantinga; zlib, copyright Jean-loup Gailly and Mark Adler: zlib License.
+
+THE APP
+ZIPFoundation, copyright 2017-2026 Thomas Zoechling: MIT License below.
+
+The full texts of the GNU licenses are on the page before this one.
+
+
+BSD LICENSE
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the names of the copyright holders nor the names of their contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+3DFX VOODOO GRAPHICS
+
+Copyright Aaron Giles
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in
+      the documentation and/or other materials provided with the
+      distribution.
+    * Neither the name 'MAME' nor the names of its contributors may be
+      used to endorse or promote products derived from this software
+      without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY AARON GILES ''AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL AARON GILES BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+MIT LICENSE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

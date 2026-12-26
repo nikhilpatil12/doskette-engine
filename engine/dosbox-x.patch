@@ -1,0 +1,168 @@
+diff --git a/src/dosbox.cpp b/src/dosbox.cpp
+index 76ccbeb..5ff291b 100644
+--- a/src/dosbox.cpp
++++ b/src/dosbox.cpp
+@@ -1544,7 +1544,7 @@ void DOSBOX_SetupConfigSections(void) {
+     const char* irqssb[] = { "7", "5", "3", "9", "10", "11", "12", "0", "-1", nullptr };
+     const char* dmasgus[] = { "3", "0", "1", "5", "6", "7", nullptr };
+     const char* dmassb[] = { "1", "5", "0", "3", "6", "7", "-1", nullptr };
+-    const char* oplemus[] = { "default", "compat", "fast", "nuked", "mame", "opl2board", "opl3duoboard", "retrowave_opl3", "esfmu", "cqm", nullptr};
++    const char* oplemus[] = { "default", "compat", "fast", "nuked", "mame", "opl2board", "opl3duoboard", "esfmu", "cqm", nullptr};
+     const char *qualityno[] = { "0", "1", "2", "3", nullptr };
+     const char* tandys[] = { "auto", "on", "off", nullptr };
+     const char* ps1opt[] = { "on", "off", nullptr };
+@@ -4005,17 +4005,6 @@ void DOSBOX_SetupConfigSections(void) {
+ 			Pstring->Set_help("Serial port of the OPL2 Audio Board when oplemu=opl2board, opl2mode will become 'opl2' automatically.");
+ 			Pstring->SetBasic(true);
+ 
+-			Pstring = secprop->Add_string("retrowave_bus", Property::Changeable::WhenIdle, "serial");
+-			Pstring->Set_help("Bus of the Retrowave series board (serial/spi). SPI is only supported on Linux.");
+-			Pstring->SetBasic(true);
+-
+-			Pstring = secprop->Add_string("retrowave_spi_cs", Property::Changeable::WhenIdle, "0,6");
+-			Pstring->Set_help("SPI chip select pin of the Retrowave series board. Only supported on Linux.");
+-
+-			Pstring = secprop->Add_string("retrowave_port", Property::Changeable::WhenIdle, "");
+-			Pstring->Set_help("Serial port of the Retrowave series board.");
+-			Pstring->SetBasic(true);
+-
+ 			Phex = secprop->Add_hex("hardwarebase",Property::Changeable::WhenIdle,0x220);
+ 			Phex->Set_help("base address of the real hardware Sound Blaster:\n"\
+ 					"210,220,230,240,250,260,280");
+diff --git a/src/hardware/adlib.cpp b/src/hardware/adlib.cpp
+index a80c525..14b2e4c 100644
+--- a/src/hardware/adlib.cpp
++++ b/src/hardware/adlib.cpp
+@@ -39,8 +39,6 @@
+ #include "opl3duoboard/opl3duoboard.h"
+ #include "esfmu/esfm.h"
+ 
+-#define RETROWAVE_USE_BUFFER
+-#include "RetroWaveLib/RetroWave_DOSBoX.hpp"
+ 
+ #define OPL2_INTERNAL_FREQ    3600000   // The OPL2 operates at 3.6MHz
+ #define OPL3_INTERNAL_FREQ    14400000  // The OPL3 operates at 14.4MHz
+@@ -693,72 +691,6 @@ namespace OPL3DUOBOARD {
+ 	};
+ }
+ 
+-namespace Retrowave_OPL3 {
+-	struct Handler : public Adlib::Handler {
+-		void WriteReg(uint32_t reg, uint8_t val) override {
+-//			printf("writereg: 0x%08x 0x%02x\n", reg, val);
+-
+-			uint16_t port = reg & 0x100;
+-			uint8_t real_reg = reg & 0xff;
+-			uint8_t real_val = val;
+-
+-			if (real_reg == 1)
+-				// Prevent writes to the test registers.
+-				return;
+-
+-			if (port) {
+-#ifdef RETROWAVE_USE_BUFFER
+-				retrowave_opl3_queue_port1(&retrowave_global_context, real_reg, real_val);
+-#else
+-				retrowave_opl3_emit_port1(&retrowave_global_context, real_reg, real_val);
+-#endif
+-			} else {
+-#ifdef RETROWAVE_USE_BUFFER
+-				retrowave_opl3_queue_port0(&retrowave_global_context, real_reg, real_val);
+-#else
+-				retrowave_opl3_emit_port0(&retrowave_global_context, real_reg, real_val);
+-#endif
+-			}
+-		}
+-
+-		uint32_t WriteAddr(uint32_t port, uint8_t val) override {
+-//			printf("writeaddr: 0x%08x 0x%02x\n", port, val);
+-
+-			switch (port & 3) {
+-				case 0:
+-					return val;
+-				case 2:
+-					return 0x100 | val;
+-			}
+-
+-			return 0;
+-		}
+-
+-		void Generate(MixerChannel* chan, Bitu samples) override {
+-			(void)samples;//UNUSED
+-#ifdef RETROWAVE_USE_BUFFER
+-			retrowave_flush(&retrowave_global_context);
+-#endif
+-			const int16_t buf = 0;
+-			chan->AddSamples_m16(1, &buf);
+-		}
+-
+-		void Init(Bitu rate) override {
+-			(void)rate;//UNUSED
+-			retrowave_opl3_reset(&retrowave_global_context);
+-		}
+-
+-		Handler(const std::string& bus, const std::string& path, const std::string& spi_cs) {
+-			retrowave_init_dosbox(bus, path, spi_cs);
+-			LOG_MSG("RetroWave: OPL3 class init");
+-		}
+-
+-		~Handler() {
+-			retrowave_opl3_reset(&retrowave_global_context);
+-		}
+-	};
+-}
+-
+ #define RAW_SIZE 1024
+ 
+ 
+@@ -1614,9 +1546,6 @@ Module::Module( Section* configuration ) : Module_base(configuration) {
+ 	ctrl.mixer = section->Get_bool("sbmixer");
+ 
+ 	std::string oplport(section->Get_string("oplport"));
+-	std::string retrowave_bus(section->Get_string("retrowave_bus"));
+-	std::string retrowave_port(section->Get_string("retrowave_port"));
+-	std::string retrowave_spi_cs(section->Get_string("retrowave_spi_cs"));
+ 	adlib_force_timer_overflow_on_polling = section->Get_bool("adlib force timer overflow on detect");
+ 	adlib_pcm_boost_enable = section->Get_bool("adlib pcm boost");
+ 
+@@ -1653,9 +1582,6 @@ Module::Module( Section* configuration ) : Module_base(configuration) {
+ 		oplmode = OPL_opl3;
+ 		handler = new OPL3DUOBOARD::Handler(oplport.c_str());
+ 	}
+-	else if (oplemu == "retrowave_opl3") {
+-		handler = new Retrowave_OPL3::Handler(retrowave_bus, retrowave_port, retrowave_spi_cs);
+-	}
+ 	else if (oplemu == "mame") {
+ 		if (oplmode == OPL_opl2) {
+ 			handler = new MAMEOPL2::Handler();
+diff --git a/src/hardware/joystick.cpp b/src/hardware/joystick.cpp
+index c88fcc3..f2e45d5 100644
+--- a/src/hardware/joystick.cpp
++++ b/src/hardware/joystick.cpp
+@@ -83,11 +83,14 @@ static Bitu read_p201(Bitu port,Bitu iolen) {
+ 		if (stick[0].button[0]) ret&=~16;
+ 		if (stick[0].button[1]) ret&=~32;
+ 	}
++	/* DOSkette, December 2026: a single stick may have four buttons, like a gamepad */
++	if (stick[0].enabled || stick[1].enabled) {
++		if (stick[1].button[0]) ret&=~64;
++		if (stick[1].button[1]) ret&=~128;
++	}
+ 	if (stick[1].enabled) {
+ 		if (stick[1].xcount) stick[1].xcount--; else ret&=~4;
+ 		if (stick[1].ycount) stick[1].ycount--; else ret&=~8;
+-		if (stick[1].button[0]) ret&=~64;
+-		if (stick[1].button[1]) ret&=~128;
+ 	}
+ 	return ret;
+ }
+@@ -110,7 +113,8 @@ static Bitu read_p201_timed(Bitu port,Bitu iolen) {
+ 		if (stick[0].button[0]) ret&=~16;
+ 		if (stick[0].button[1]) ret&=~32;
+ 	}
+-	if (stick[1].enabled) {
++	/* DOSkette, December 2026: a single stick may have four buttons, like a gamepad */
++	if (stick[0].enabled || stick[1].enabled) {
+ 		if (stick[1].button[0]) ret&=~64;
+ 		if (stick[1].button[1]) ret&=~128;
+ 	}

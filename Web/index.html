@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Copyright 2026 the makers of DOSkette. Free software under the GNU General Public License, version 2 or any later version. No warranty. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Game</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+canvas { position: absolute; inset: 0; margin: auto; width: min(100vw, 133.333vh); height: min(100vh, 75vw); image-rendering: pixelated; }
+#glass { display: none; position: absolute; inset: 0; margin: auto; width: min(100vw, 133.333vh); height: min(100vh, 75vw); pointer-events: none; }
+#tube { display: none; pointer-events: none; }
+.tube #tube { display: block; }
+/* Rounding can leave a line of the plain picture beside the glass. */
+.tube #screen { opacity: 0; }
+.smooth canvas, .crt canvas { image-rendering: auto; }
+.crt:not(.tube) #glass { display: block; box-shadow: inset 0 0 12vmin rgba(0, 0, 0, .55);
+  background: repeating-linear-gradient(rgba(0, 0, 0, 0) 0 1.6px, rgba(0, 0, 0, .3) 1.6px 3px); }
+.crt:not(.tube) canvas { filter: brightness(1.15) contrast(1.05); }
+</style>
+</head>
+<body>
+<canvas id="screen" width="320" height="200" role="img" aria-label="Game screen"></canvas>
+<canvas id="tube" aria-hidden="true"></canvas>
+<div id="glass"></div>
+<script src="engine/emulators.js"></script>
+<script src="tube.js"></script>
+<script src="host.js"></script>
+</body>
+</html>
